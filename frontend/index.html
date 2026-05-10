@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetAlert | Sistema de Operação de Rede</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <section id="loginScreen" class="screen">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="login-info">
+          <div class="brand">
+            <img class="brand-logo" src="images/logo.png" alt="Logo NetAlert" onerror="this.onerror=null; this.src='images/logo.svg';" />
+            <div>
+              <div class="brand-name">NetAlert</div>
+              <div class="muted">Sistema corporativo para provedores de internet</div>
+            </div>
+          </div>
+
+          <h1>Previsibilidade para evitar quedas de rede.</h1>
+          <p>
+            Plataforma funcional para monitorar regiões de risco, cruzar sinais internos e externos,
+            receber reportes dos usuários e gerar alertas preventivos para equipes técnicas.
+          </p>
+
+          <div class="login-badges">
+            <div class="login-badge"><strong>IA + regras</strong><span>Score automático por região.</span></div>
+            <div class="login-badge"><strong>Mapa real</strong><span>Visualização geográfica em Marília/SP.</span></div>
+            <div class="login-badge"><strong>Reportes</strong><span>Usuários colaboram com ocorrências.</span></div>
+          </div>
+        </div>
+
+        <div class="login-form-area">
+          <h2>Login</h2>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="user">Usuário</label>
+              <input id="user" type="text" value="operador" placeholder="Digite seu usuário" required />
+            </div>
+            <div class="form-group">
+              <label for="password">Senha</label>
+              <input id="password" type="password" value="1234" placeholder="Digite sua senha" required />
+            </div>
+            <div class="remember">
+              <label><input type="checkbox" checked /> Lembrar-se</label>
+              <span>Esqueci minha senha</span>
+            </div>
+            <button class="primary-btn full" type="submit">Entrar na plataforma</button>
+            <p class="demo-note">Ambiente corporativo de acesso: utilize suas credenciais operacionais.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appScreen" class="app hidden">
+    <nav class="side-nav">
+      <div class="side-logo" title="NetAlert">
+        <img src="images/logo.png" alt="Logo NetAlert" onerror="this.onerror=null; this.src='images/logo.svg';" />
+      </div>
+      <button class="nav-btn active" data-view="dashboardView" title="Painel principal"><i class="fa-solid fa-house"></i></button>
+      <button class="nav-btn" data-view="executiveView" title="Resumo executivo"><i class="fa-solid fa-chart-pie"></i></button>
+      <button class="nav-btn" data-view="providerView" title="Provedores"><i class="fa-solid fa-building-user"></i></button>
+      <button class="nav-btn" data-view="customerView" title="Usuários finais"><i class="fa-solid fa-users-viewfinder"></i></button>
+      <button class="nav-btn" data-view="alertsView" title="Alertas"><i class="fa-solid fa-triangle-exclamation"></i></button>
+      <button class="nav-btn" data-view="analyticsView" title="Score e análise"><i class="fa-solid fa-chart-line"></i></button>
+      <button class="nav-btn" data-view="operationView" title="Ordens de serviço"><i class="fa-solid fa-screwdriver-wrench"></i></button>
+      <button class="nav-btn" data-view="communicationView" title="Comunicação preventiva"><i class="fa-solid fa-bullhorn"></i></button>
+      <button class="nav-btn" data-view="reportView" title="Reportar incidente"><i class="fa-solid fa-pen-to-square"></i></button>
+      <div class="side-spacer"></div>
+      <button class="nav-btn optional" data-view="settingsView" title="Configurações"><i class="fa-solid fa-gear"></i></button>
+      <button class="nav-btn optional" title="Ajuda"><i class="fa-regular fa-circle-question"></i></button>
+      <button id="logoutBtn" class="nav-btn" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </nav>
+
+    <main class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="viewTitle">Painel principal</h2>
+          <p id="viewSubtitle">Monitoramento em tempo real das áreas de risco da rede</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="status-pill"><span class="dot"></span> Sistema online</div>
+          <div class="status-pill weather-pill" id="weatherPill">
+            <i id="weatherTopIcon" class="fa-solid fa-cloud-rain"></i>
+            <span id="weatherTopText">Carregando clima...</span>
+          </div>
+          <button id="toggleLeftPanelBtn" class="ghost-btn compact-btn" title="Ocultar/mostrar painel esquerdo">
+            <i class="fa-solid fa-table-columns"></i> Painel
+          </button>
+          <button id="toggleRightPanelBtn" class="ghost-btn compact-btn" title="Ocultar/mostrar apoio à decisão">
+            <i class="fa-solid fa-brain"></i> IA
+          </button>
+          <button id="simulateBtn" class="primary-btn">Simular nova análise</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="dashboardView" class="view active">
+          <div class="dashboard">
+            <aside class="left-panel">
+              <div class="panel-title">
+                <div>
+                  <h3>Alertas</h3>
+                  <p class="muted">Regiões sob manutenção</p>
+                </div>
+                <span id="alertCount" class="badge warning">0</span>
+              </div>
+
+              <div class="metric-grid">
+                <div class="metric-card"><strong id="criticalMetric">0</strong><span>Regiões críticas</span></div>
+                <div class="metric-card"><strong id="avgScoreMetric">0</strong><span>Score médio de risco</span></div>
+                <div class="metric-card"><strong id="reportsMetric">0</strong><span>Reportes ativos</span></div>
+                <div class="metric-card"><strong id="stabilityMetric">0%</strong><span>Estabilidade geral</span></div>
+              </div>
+
+              <div class="filters">
+                <input id="searchRegion" class="search-input" type="search" placeholder="Buscar região ou incidente..." />
+                <select id="filterRisk" class="select-input">
+                  <option value="all">Todos os níveis</option>
+                  <option value="Crítico">Crítico</option>
+                  <option value="Atenção">Atenção</option>
+                  <option value="Estável">Estável</option>
+                </select>
+              </div>
+
+              <div id="alertList" class="alert-list-app"></div>
+            </aside>
+
+            <section class="map-area">
+              <div id="networkMap"></div>
+
+              <div class="map-status-card">
+                <div>
+                  <span class="status-kicker">Centro de Operações de Rede</span>
+                  <strong>Marília/SP • Rede monitorada</strong>
+                </div>
+                <div class="status-metrics">
+                  <span><i class="fa-solid fa-user-group"></i> <b id="mapClientsMetric">0</b> clientes sob risco</span>
+                  <span><i class="fa-solid fa-truck"></i> <b id="mapCrewMetric">0</b> equipes em campo</span>
+                </div>
+              </div>
+
+              <div class="map-weather-badge" id="mapWeatherBadge">
+                <i id="mapWeatherIcon" class="fa-solid fa-cloud-rain"></i>
+                <div>
+                  <strong id="mapWeatherTemp">--°C</strong>
+                  <span id="mapWeatherDesc">Clima em tempo real</span>
+                </div>
+              </div>
+
+              <div class="map-layer-panel">
+                <strong>Camadas</strong>
+                <label><input type="checkbox" id="layerFiber" checked /> Rede de fibra</label>
+                <label><input type="checkbox" id="layerRisk" checked /> Áreas de risco</label>
+                <label><input type="checkbox" id="layerCrews" checked /> Equipes técnicas</label>
+                <label><input type="checkbox" id="layerEvents" checked /> Eventos externos</label>
+                <label><input type="checkbox" id="layerWeatherRisk" checked /> Risco climático</label>
+              </div>
+
+              <div class="map-alert-panel">
+                <div class="map-alert-title">
+                  <i class="fa-solid fa-bell"></i>
+                  <div>
+                    <strong>Críticos agora</strong>
+                    <span>Resumo operacional no mapa</span>
+                  </div>
+                </div>
+                <div id="mapAlertList" class="map-alert-list"></div>
+              </div>
+
+              <div class="map-legend">
+                <span class="legend-item"><span class="legend-dot stable-dot"></span> Estável</span>
+                <span class="legend-item"><span class="legend-dot warning-dot"></span> Atenção</span>
+                <span class="legend-item"><span class="legend-dot critical-dot"></span> Crítico</span>
+                <span class="legend-item"><span class="legend-dot pop-dot"></span> POP</span>
+                <span class="legend-item"><span class="legend-dot cto-dot"></span> CTO</span>
+                <span class="legend-item"><span class="legend-dot crew-dot"></span> Equipe</span>
+                <span class="legend-item"><span class="legend-dot weather-dot"></span> Clima</span>
+              </div>
+
+              <div class="map-tools">
+                <button id="centerMapBtn" class="tool-btn" title="Centralizar mapa"><i class="fa-solid fa-location-dot"></i></button>
+                <button id="toggleCirclesBtn" class="tool-btn" title="Mostrar/Ocultar áreas de risco"><i class="fa-solid fa-layer-group"></i></button>
+                <button id="zoomInBtn" class="tool-btn" title="Aproximar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button id="zoomOutBtn" class="tool-btn" title="Afastar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+              </div>
+            </section>
+
+            <aside class="right-panel">
+              <div class="panel-title">
+                <div>
+                  <h3>Análise operacional</h3>
+                  <p class="muted">Detalhe técnico da região selecionada</p>
+                </div>
+              </div>
+              <div id="regionDetailPanel" class="region-detail-panel"></div>
+              <div id="recommendations"></div>
+
+              <div class="weather-live-card" id="weatherLiveCard">
+                <div class="weather-live-head">
+                  <div>
+                    <span>API de clima em tempo real</span>
+                    <strong id="weatherCondition">Carregando...</strong>
+                  </div>
+                  <i id="weatherCardIcon" class="fa-solid fa-cloud-rain"></i>
+                </div>
+                <div class="weather-grid">
+                  <div><b id="weatherTemp">--°C</b><small>Temperatura</small></div>
+                  <div><b id="weatherRain">-- mm</b><small>Precipitação</small></div>
+                  <div><b id="weatherWind">-- km/h</b><small>Vento</small></div>
+                  <div><b id="weatherRisk">--</b><small>Risco externo</small></div>
+                </div>
+                <p id="weatherUpdated" class="weather-updated">Aguardando atualização...</p>
+              </div>
+
+              <div class="panel-title margin-top">
+                <div>
+                  <h3>Fontes externas</h3>
+                  <p class="muted">Sinais usados no score</p>
+                </div>
+              </div>
+              <div class="region-list">
+                <div class="region-row"><h4><i class="fa-solid fa-cloud-rain"></i> Clima</h4><p>Chuva moderada, rajadas de vento e alerta de tempestade em algumas regiões.</p></div>
+                <div class="region-row"><h4><i class="fa-solid fa-road-barrier"></i> Obras urbanas</h4><p>Intervenções próximas à rota de fibra no eixo Sul/Oeste.</p></div>
+                <div class="region-row"><h4><i class="fa-solid fa-users"></i> Colaboração</h4><p>Reportes recentes de lentidão e queda sinalizados por usuários.</p></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="executiveView" class="view analytics-view">
+          <div class="app-card">
+            <h3>Resumo executivo</h3>
+            <p>Indicadores consolidados do centro de operações para decisão rápida.</p>
+            <div id="executiveMetrics" class="metric-grid executive-grid"></div>
+          </div>
+          <div class="app-card margin-top">
+            <h3>Principais riscos agora</h3>
+            <p>As três regiões com maior prioridade de atuação técnica.</p>
+            <div id="executiveTopRisks" class="region-list"></div>
+          </div>
+        </section>
+
+        <section id="providerView" class="view analytics-view">
+          <div class="app-card">
+            <h3>Carteira de provedores</h3>
+            <p>Visão da Interfocus sobre os provedores atendidos, risco operacional e compromisso de SLA.</p>
+            <div id="providerPortfolio" class="provider-grid"></div>
+          </div>
+          <div class="app-card margin-top">
+            <h3>Matriz de atuação</h3>
+            <p>Priorização por provedor, região afetada e próximo passo recomendado para o NOC.</p>
+            <div id="providerRiskMatrix" class="matrix-list"></div>
+          </div>
+        </section>
+
+        <section id="customerView" class="view analytics-view">
+          <div class="page-grid">
+            <div class="app-card">
+              <h3>Impacto nos usuários finais</h3>
+              <p>Segmentos de clientes dos provedores, priorizados por risco percebido, volume e sensibilidade.</p>
+              <div id="customerImpactList" class="customer-impact-list"></div>
+            </div>
+            <div class="app-card">
+              <h3>Experiência do cliente</h3>
+              <p>Promessa operacional para reduzir chamados repetidos, ansiedade e ruído de comunicação.</p>
+              <div id="customerPromisePanel" class="promise-grid"></div>
+              <div id="publicStatusPreview" class="public-status-card margin-top"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="alertsView" class="view form-view">
+          <div class="page-grid">
+            <div class="app-card">
+              <h3>Painel de alertas</h3>
+              <p>Lista completa das instabilidades detectadas pelo sistema operacional, priorizadas por severidade e previsão estimada.</p>
+              <div id="fullAlertList" class="alert-list-app"></div>
+            </div>
+            <div class="app-card">
+              <h3>Regiões monitoradas</h3>
+              <p>Classificação de risco por região, considerando dados internos, externos e reportes colaborativos.</p>
+              <div id="regionList" class="region-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="analyticsView" class="view analytics-view">
+          <div class="page-grid">
+            <div class="app-card">
+              <h3>Score de risco por região</h3>
+              <p>Índice numérico gerado por regras heurísticas e sinais operacionais da plataforma.</p>
+              <div id="riskChart" class="chart-wrap"></div>
+            </div>
+            <div class="app-card">
+              <h3>Como a IA decide?</h3>
+              <p>No NetAlert, a inteligência operacional combina múltiplos sinais para classificar riscos e apoiar decisões.</p>
+              <div class="recommend-card"><strong>1. Dados internos</strong><p>Histórico de falhas, reportes, manutenção, rompimento de fibra, CTO vandalizada e estabilidade online.</p></div>
+              <div class="recommend-card"><strong>2. Dados externos</strong><p>Chuvas, tempestades, obras, eventos urbanos e variações ambientais.</p></div>
+              <div class="recommend-card"><strong>3. Classificação</strong><p>Score acima de 75 vira Crítico, entre 45 e 74 vira Atenção, abaixo de 45 fica Estável.</p></div>
+              <button id="recalculateBtn" class="primary-btn">Recalcular scores</button>
+            </div>
+          </div>
+          <div class="app-card margin-top">
+            <h3>IA autônoma e sinais pesquisados</h3>
+            <p>Eventos externos, padrões operacionais e reportes que alimentam a previsibilidade do NetAlert.</p>
+            <div id="autonomousInsights" class="insight-grid"></div>
+          </div>
+        </section>
+
+        <section id="reportView" class="view form-view">
+          <div class="page-grid">
+            <div class="app-card dark-form">
+              <h3>Reportar incidente</h3>
+              <p>Interface colaborativa para usuários e técnicos enviarem informações sobre possíveis falhas.</p>
+              <form id="reportForm">
+                <div class="form-group">
+                  <label for="reportRegion">Região</label>
+                  <select id="reportRegion" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="reportIncident">Incidente</label>
+                  <select id="reportIncident" required>
+                    <option>Queda total</option>
+                    <option>Lentidão</option>
+                    <option>Rompimento de fibra óptica</option>
+                    <option>CTO vandalizada</option>
+                    <option>Interferência por chuva</option>
+                    <option>Obra próxima à rede</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reportContract">Contrato ou identificação</label>
+                  <input id="reportContract" type="text" placeholder="Ex: Cliente 2048 / Contrato 8812" required />
+                </div>
+                <div class="form-group">
+                  <label for="reportDetails">Informações adicionais</label>
+                  <textarea id="reportDetails" placeholder="Descreva o que está acontecendo, horário aproximado e sinais observados..."></textarea>
+                </div>
+                <button class="primary-btn full" type="submit">Enviar reporte</button>
+              </form>
+            </div>
+
+            <div class="app-card">
+              <h3>Reportes recebidos</h3>
+              <p>Os reportes entram no cálculo de risco e podem gerar novo alerta automaticamente.</p>
+              <div id="reportsList" class="reports-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="operationView" class="view form-view">
+          <div class="app-card">
+            <h3>Ordens de serviço</h3>
+            <p>Gestão operacional das equipes de campo e avanço das ações técnicas.</p>
+            <div id="serviceOrdersList" class="region-list"></div>
+          </div>
+        </section>
+
+        <section id="communicationView" class="view form-view">
+          <div class="page-grid">
+            <div class="app-card dark-form">
+              <h3>Comunicação preventiva</h3>
+              <p>Geração e envio de comunicados para clientes sob risco.</p>
+              <form id="communicationForm">
+                <div class="form-group">
+                  <label for="communicationRegion">Região</label>
+                  <select id="communicationRegion" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="communicationAudience">Público</label>
+                  <select id="communicationAudience">
+                    <option value="customer">Usuários finais</option>
+                    <option value="provider">NOC do provedor</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Canais de envio</label>
+                  <label><input type="checkbox" id="channelWhatsApp" checked /> WhatsApp</label>
+                  <label><input type="checkbox" id="channelSms" checked /> SMS</label>
+                  <label><input type="checkbox" id="channelEmail" checked /> E-mail</label>
+                  <label><input type="checkbox" id="channelPortal" checked /> Portal do cliente</label>
+                </div>
+                <div class="form-group">
+                  <label for="communicationMessage">Mensagem</label>
+                  <textarea id="communicationMessage" required></textarea>
+                </div>
+                <button id="generateCommunicationBtn" class="primary-btn" type="button">Gerar comunicado</button>
+                <button class="primary-btn full margin-top" type="submit">Simular envio</button>
+              </form>
+            </div>
+            <div class="app-card">
+              <h3>Histórico de comunicados</h3>
+              <p>Registros recentes de comunicação com clientes impactados.</p>
+              <div id="communicationsHistory" class="reports-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="settingsView" class="view settings-view">
+          <div class="settings-grid">
+            <div class="app-card">
+              <h3>Configurações operacionais</h3>
+              <p>Parâmetros usados para classificação de risco e priorização operacional.</p>
+              <div class="dark-form">
+                <div class="form-group">
+                  <label>Limite para risco crítico</label>
+                  <input id="criticalLimit" type="number" value="75" min="1" max="100" />
+                </div>
+                <div class="form-group">
+                  <label>Limite para atenção</label>
+                  <input id="warningLimit" type="number" value="45" min="1" max="100" />
+                </div>
+                <button id="saveSettingsBtn" class="primary-btn full">Salvar e recalcular</button>
+              </div>
+            </div>
+            <div class="app-card">
+              <h3>Objetivo do projeto</h3>
+              <p>Operar uma plataforma inteligente capaz de detectar, prever e comunicar instabilidades de rede antes que se tornem problemas críticos para usuários finais.</p>
+              <div class="recommend-card"><strong>Resultado esperado</strong><p>Menos falhas, mais estabilidade, respostas rápidas, melhor experiência do usuário e decisões baseadas em dados em tempo real.</p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <div id="toast" class="toast">
+    <strong id="toastTitle">NetAlert</strong>
+    <p id="toastText">Mensagem do sistema.</p>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
