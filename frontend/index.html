@@ -44,6 +44,22 @@
         <div class="login-form-area">
           <h2>Login</h2>
           <form id="loginForm">
+            <div class="login-role-group" aria-label="Tipo de acesso">
+              <button class="login-role-bubble active" type="button" data-login-target="customerView" aria-pressed="true">
+                <i class="fa-solid fa-user"></i>
+                <span>
+                  <strong>Cliente</strong>
+                  <small>Portal e reportes</small>
+                </span>
+              </button>
+              <button class="login-role-bubble" type="button" data-login-target="providerView" aria-pressed="false">
+                <i class="fa-solid fa-building-user"></i>
+                <span>
+                  <strong>Provedores</strong>
+                  <small>NOC e operacao</small>
+                </span>
+              </button>
+            </div>
             <div class="form-group">
               <label for="user">Usuário</label>
               <input id="user" type="text" value="operador" placeholder="Digite seu usuário" required />

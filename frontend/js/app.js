@@ -1737,6 +1737,18 @@ async function fetchRealtimeWeather() {
 
 
 function bindEvents() {
+  let loginTargetView = 'customerView';
+  document.querySelectorAll('.login-role-bubble').forEach(button => {
+    button.addEventListener('click', () => {
+      loginTargetView = button.dataset.loginTarget || 'customerView';
+      document.querySelectorAll('.login-role-bubble').forEach(item => {
+        const isActive = item === button;
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-pressed', String(isActive));
+      });
+    });
+  });
+
   document.getElementById('loginForm').addEventListener('submit', event => {
     event.preventDefault();
     document.getElementById('loginScreen').classList.add('hidden');
@@ -1744,6 +1756,7 @@ function bindEvents() {
 
     initMap();
     renderAll();
+    setView(loginTargetView);
     fetchRealtimeWeather();
     setTimeout(() => state.map.invalidateSize(), 250);
 
